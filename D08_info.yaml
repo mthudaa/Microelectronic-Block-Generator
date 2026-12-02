@@ -30,7 +30,7 @@ project:
 # ======================================================
 # Pin connections to the external pads.
 #
-# Current layout: mbg_d08 (sha256 229ad297...), block 605 x 1110 um,
+# Current layout: mbg_d08 (sha256 7460bfab...), block 605 x 1110 um,
 # orientation NORMAL (mirror_x=false, mirror_y=false), matching the committee D08_BV.def
 # (pin map used as the block DEF). Pin coordinates below are from the GDS labels
 # (mbg-toplevel/floorplan/pin_positions_normal.json).

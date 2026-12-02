@@ -202,7 +202,7 @@ IIC_PEX = os.path.join(SCRIPT_DIR, "iic-pex.sh")
 
 __all__ = [
     "check_tools", "validate_gds",
-    "extract_layout_netlist", "fix_port_order",
+    "extract_layout_netlist", "fix_port_order", "schematic_ports", "remove_shorted_mos",
     "permute_mosfet_sd",
     "run_drc", "run_lvs", "run_pex",
 ]
@@ -385,31 +385,93 @@ def _netlist_has_devices(path):
     return False
 
 
-def fix_port_order(extracted_path, correct_order, out_path=None):
-    """Rewrite extracted netlist .subckt line with correct port order.
+def _subckt_headers(lines):
+    """Yield ``(start, end, name, ports)`` for each ``.subckt`` header,
+    including its ``+`` continuation lines. Parameters are not ports."""
+    for start, line in enumerate(lines):
+        words = line.split()
+        if len(words) < 2 or words[0].lower() != ".subckt":
+            continue
+        end = start + 1
+        while end < len(lines) and lines[end].startswith("+"):
+            words += lines[end][1:].split()
+            end += 1
+        yield start, end, words[1], [w for w in words[2:] if "=" not in w]
+
+
+def _select_header(lines, cell):
+    """The header named ``cell``; a file with one subcircuit needs no match."""
+    heads = list(_subckt_headers(lines))
+    if len(heads) == 1:
+        return heads[0]
+    named = [h for h in heads if cell and h[2].lower() == cell.lower()]
+    return named[0] if len(named) == 1 else None
+
+
+def schematic_ports(text, cell):
+    """Port list of the top ``cell`` in a schematic netlist, or ``[]``."""
+    head = _select_header(text.splitlines(), cell)
+    return head[3] if head else []
+
+
+def fix_port_order(extracted_path, correct_order, out_path=None, cell=None):
+    """Put the ports of the extracted ``cell`` into the schematic order.
 
     AI agents should use run_lvs(auto_fix_ports=True) instead of calling
     this directly.
+
+    Only the ``.subckt`` named ``cell`` is rewritten (``cell`` may be omitted
+    when the file has a single subcircuit). The file is left unchanged when
+    the cell cannot be identified or its ports are not the same set as
+    ``correct_order``, so that netgen reports the real difference.
 
     Args:
         extracted_path: Path to extracted .spice file.
         correct_order: List of port names in correct order.
         out_path: Output path (default: overwrite input).
+        cell: Name of the subcircuit to reorder.
 
     Returns:
-        str: Path to fixed netlist.
+        str: Path to the netlist.
     """
     out = out_path or extracted_path
     with open(extracted_path) as f:
-        lines = f.readlines()
-    for i, line in enumerate(lines):
-        if line.startswith(".subckt"):
-            parts = line.strip().split()
-            lines[i] = ".subckt " + parts[1] + " " + " ".join(correct_order) + "\n"
-            break
+        lines = f.read().splitlines(keepends=True)
+    head = _select_header(lines, cell)
+    if head and sorted(p.lower() for p in head[3]) == sorted(p.lower() for p in correct_order):
+        start, end, name, _ = head
+        lines[start:end] = [".subckt " + name + " " + " ".join(correct_order) + "\n"]
+    else:
+        print(f"  [LVS] port order left unchanged for {cell or 'the extracted netlist'}")
     with open(out, "w") as f:
         f.writelines(lines)
     return out
+
+
+def remove_shorted_mos(text):
+    """Drop MOS devices whose drain, gate, source and bulk share one net.
+
+    Layout dummy gates are drawn this way. Such a device has no electrical
+    function, and schematics normally do not list it. A transistor with any
+    terminal on a different net (including MOS capacitors) is kept.
+
+    Returns ``(text, number_of_devices_removed)``.
+    """
+    kept, removed, dropping = [], 0, False
+    for line in text.splitlines(keepends=True):
+        if line.startswith("+"):
+            if not dropping:
+                kept.append(line)
+            continue
+        words = line.split()
+        dropping = (len(words) >= 6 and words[0][0] in "MmXx"
+                    and re.search(r"[np](fet|mos)", words[5], re.IGNORECASE) is not None
+                    and len({w.lower() for w in words[1:5]}) == 1)
+        if dropping:
+            removed += 1
+        else:
+            kept.append(line)
+    return "".join(kept), removed
 
 
 # ── PEX: subcircuit passive geometry ──────────────────────────────────
@@ -850,11 +912,7 @@ def run_lvs(gds_path, netlist_path=None, netlist_content=None,
     with open(sch_path, "w") as f:
         f.write(sch_text)
 
-    sch_ports = []
-    for line in sch_text.split('\n'):
-        if line.startswith('.subckt'):
-            sch_ports = line.strip().split()[2:]
-            break
+    sch_ports = schematic_ports(sch_text, cell)
 
     # Extract layout
     xtr = extract_layout_netlist(gds_path, cell, wd, timeout=timeout)
@@ -873,8 +931,24 @@ def run_lvs(gds_path, netlist_path=None, netlist_content=None,
         # Netgen's permute 1 3 handles D/S swapping natively.
         flat_path = _flatten_netlist(xtr["netlist_path"])
         if sch_ports:
-            fix_port_order(flat_path, sch_ports)
+            fix_port_order(flat_path, sch_ports, cell=cell)
         xtr_path = flat_path
+        # Apply the same dummy rule to both comparison copies. The raw
+        # extraction and the input schematic are not modified.
+        for side, source in (("layout", xtr_path), ("schematic", sch_path)):
+            with open(source) as f:
+                filtered, removed = remove_shorted_mos(f.read())
+            if not removed:
+                continue
+            target = os.path.join(wd, f"{cell}.lvs_{side}.spice")
+            with open(target, "w") as f:
+                f.write(filtered)
+            print(f"  [LVS] {removed} fully shorted MOS (dummies) left out "
+                  f"of the {side} comparison netlist")
+            if side == "layout":
+                xtr_path = target
+            else:
+                sch_path = target
     else:
         # LVS depends on extraction; without an extracted netlist there is
         # nothing to compare and the stage is SKIPPED, not failed-open.

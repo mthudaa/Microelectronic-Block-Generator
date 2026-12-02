@@ -2,7 +2,7 @@
 
 Date: 2026-11-23  
 Layout: `layout/mbg_d08.gds` (single top cell `mbg_d08`, 605 x 1110 um)  
-GDS sha256: `de202cd8d79c6b45fcd94ee88524b32538ff66ce3a8da0da91988ba6b6ffbcb1`  
+GDS sha256: `7460bfabbf694851fa1cee7e6b495bcd1f91e80a0467675328b80562627cc25f`  
 Technology: GF180MCU-D, 5LM, MIM option B, 3.3 V devices
 
 This report replaces the earlier report for the previous layout (relaxation-oscillator temperature sensor on `temp_out`). `temp_out` is now the NEURO1B spiking temperature sensor, designed with Opus 5.5.
@@ -25,6 +25,19 @@ Block, instance and net names inside the layout, netlists and DEF use the identi
 - `temp_out` / W12: NEURO1B (designed with Opus 5.5) replaces the earlier relaxation-oscillator temperature sensor on this pin; it is not an overlay. The pin name `temp_out` is kept by team decision, so the pad map and `D08_BV.def` are unchanged. NEURO1B is a spiking neuron: its single pad takes an input current and shows the spikes on the same pin, so a testbench must drive `temp_out` (about 2 uA gives roughly 300-400 kHz).
 - Author name: `M Taufiqul Huda` and `D08 - Microelectronic Block Generator` are drawn as polygons on the top metal (Metal5, layer 81/0) in the empty region x 260-481 um, y 36-72 um (47 shapes, generated with the KLayout text generator; clean against the Metal5 width, spacing and area rules). They replace the earlier text records on layer 0/0. The artwork is floating metal, with no electrical connection.
 - Manual layout edits (from the D08 team's `eda/designs/mbg_d08.gds`): the ESD-to-pad connections were widened by hand (Metal2 +5194 um2, plus Metal1, Metal3, Metal4 and Via1-Via3 changes near the pins). Two orphan Via2 + Metal3 stubs left by that edit, at (169.1, 1102.1) um and (369.0, 1102.1) um, broke rule M3.3 (Metal3 minimum area) and were removed. `def/mbg-d08-routed.def` is the router output and does not include these manual edits.
+## Update 2026-12-02
+
+- Change: removed one of two coincident PR_bndry (0/0) boxes on top cell mbg_d08 (reviewer comment on chipathon issue #20).
+- Change: lvs_config*.json include $LVS_ROOT instead of $PDK_ROOT (same comment).
+- Change: database unit 0.5 nm -> 1 nm (deck rule DBU); coordinates unchanged in microns.
+- Change: d08_esd Metal1 stored as 13 merged polygons instead of 66 abutting shapes (4 deep-mode M1.2b reports); XOR 0.
+- DRC: Magic 0 (MBG MCP and sign-off toolchain); KLayout 0 with the PDK 2fdf40d5 deck and 0 with the foundry deck of PDK c6d73a35 used on 2026-11-23 (646 rules); re-run 2026-12-02.
+- LVS: match vs mbg-toplevel/mbg-d08_lvs.spice: MBG MCP and sign-off toolchain (31/31 devices, 39/39 nets); 102 fully shorted dummy MOS left out of the comparison; re-run 2026-12-02.
+- PEX: Magic 8.3.681 with PDK c6d73a35: 405 C, 0 R, same netlist content as post_sim/mbg-d08.pex.raw.spice; simulation netlist derived from it matches post_sim/mbg-d08.pex.spice (87 artwork capacitors dropped); MBG MCP (Magic 8.3.709): 408 C, 0 R; re-run 2026-12-02.
+- Landing: 124 rectangles in 16 clusters against the committee D08_BV.def; re-run 2026-12-02, identical to the previous record.
+- Simulation: top-level post-layout bench (typical, 27 C) re-run 2026-12-02 on the netlist from this layout: operating points identical to the committed netlist, transient waveforms within 0.17 mV; the 45-corner harness was not re-run (identical netlist content).
+- LVS through `lvs_config.json` (`$LVS_ROOT` flow, d-m-bailey/extra_be_checks): NOT RUN.
+
 ## Result summary
 
 | Check | Result |

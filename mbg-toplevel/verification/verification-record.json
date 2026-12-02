@@ -1,5 +1,5 @@
 {
-  "gds_sha256": "de202cd8d79c6b45fcd94ee88524b32538ff66ce3a8da0da91988ba6b6ffbcb1",
+  "gds_sha256": "7460bfabbf694851fa1cee7e6b495bcd1f91e80a0467675328b80562627cc25f",
   "orientation": "normal (mirror_x=false, mirror_y=false); matches committee D08_BV.def",
   "legs": {
     "drc": "PASS",
@@ -9,11 +9,13 @@
     "landing_connectivity": "PASS"
   },
   "notes": {
-    "drc": "Magic 0 and KLayout 0 on submission-prep/layout/mbg_d08.gds (user layout + name on Metal5; re-run 2026-11-23)",
-    "lvs": "match vs submission-prep/mbg-d08_lvs.spice (re-run 2026-11-23)",
-    "pex_coupled": "raw extraction 405 C, 0 R (includes 47 floating name-artwork nodes); simulation netlist 318 C without the artwork capacitors (sim/make_sim_netlist.py)",
+    "drc": "Magic 0 (MBG MCP and sign-off toolchain); KLayout 0 with the PDK 2fdf40d5 deck and 0 with the foundry deck of PDK c6d73a35 used on 2026-11-23 (646 rules); re-run 2026-12-02",
+    "lvs": "match vs mbg-toplevel/mbg-d08_lvs.spice: MBG MCP and sign-off toolchain (31/31 devices, 39/39 nets); 102 fully shorted dummy MOS left out of the comparison; re-run 2026-12-02",
+    "pex_coupled": "Magic 8.3.681 with PDK c6d73a35: 405 C, 0 R, same netlist content as post_sim/mbg-d08.pex.raw.spice; simulation netlist derived from it matches post_sim/mbg-d08.pex.spice (87 artwork capacitors dropped); MBG MCP (Magic 8.3.709): 408 C, 0 R; re-run 2026-12-02",
     "pex_full_rc": "FAIL: Magic PEX stops after its start message (open)",
-    "landing_connectivity": "124 rectangles in 16 clusters against the committee D08_BV.def (re-run after the rename)"
+    "landing_connectivity": "124 rectangles in 16 clusters against the committee D08_BV.def; re-run 2026-12-02, identical to the previous record",
+    "post_layout_sim": "top-level post-layout bench (typical, 27 C) re-run 2026-12-02 on the netlist from this layout: operating points identical to the committed netlist, transient waveforms within 0.17 mV; the 45-corner harness was not re-run (identical netlist content)",
+    "lvs_config": "LVS through lvs_config.json ($LVS_ROOT flow, d-m-bailey/extra_be_checks): NOT RUN"
   },
   "evidence_dir": "outputs/d08-neuro1-integration/orientation-normal/",
   "rename": "Model names renamed in cells/instances/nets: gpt->gpt62sol (GPT-6.2 Sol), oxa->opus55 (Opus 5.5), deepseek->gemini4argon (Gemini 4 Argon, neon fallback). Pin names unchanged. NEURO1B designed with Opus 5.5.",
@@ -23,5 +25,11 @@
     "temp_out": "NEURO1B replaces the earlier temperature sensor on temp_out/W12 (not an overlay); pin name kept by team decision",
     "waived": "full-RC PEX not pursued; power pad cells and density fill handled by the committee; post-layout results scored by the committee testbench",
     "scope": "D08 team responsibility is the block area only; wafer.space frame confirmation, power pads and density fill are handled by the committee; ws_def_ready is true on that basis (declared by the team, not verified against a wafer.space frame)"
-  }
+  },
+  "update_2026_12_02": [
+    "removed one of two coincident PR_bndry (0/0) boxes on top cell mbg_d08 (reviewer comment on chipathon issue #20)",
+    "lvs_config*.json include $LVS_ROOT instead of $PDK_ROOT (same comment)",
+    "database unit 0.5 nm -> 1 nm (deck rule DBU); coordinates unchanged in microns",
+    "d08_esd Metal1 stored as 13 merged polygons instead of 66 abutting shapes (4 deep-mode M1.2b reports); XOR 0"
+  ]
 }
