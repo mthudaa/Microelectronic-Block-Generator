@@ -19,10 +19,12 @@ class PlacementConfig:
         allowed = {'channel_x', 'channel_y', 'intra_cluster_gap', 'nwell_spacing',
                    'max_channel_x', 'max_channel_y', 'w_wirelength', 'w_congestion',
                    'refine_passes', 'trial_route', 'max_placement_attempts',
-                   'with_tie', 'profile', 'verbosity'}
+                   'with_tie', 'with_dummy', 'profile', 'verbosity'}
         unknown = set(kw) - allowed
         if unknown:
             raise ValueError(f'unsupported public placement options: {sorted(unknown)}')
+        # glayout dummy gates: one at each end of every multiplier row
+        self.with_dummy: bool = bool(kw.get("with_dummy", True))
         # channels
         self.channel_x: float = kw.get("channel_x", 3.0)      # gap between clusters in a row
         self.channel_y: float = kw.get("channel_y", 6.0)      # gap between rows
@@ -140,14 +142,14 @@ def build_device(pdk, dev: Device, cfg: PlacementConfig):
     # switch must never reuse the other PDK's cell.
     key = (getattr(pdk, "name", str(id(pdk))), (dev.model or "").lower(), dev.kind,
            round(w, 6), round(l, 6), nfing, nmult,
-           cfg.with_tie)
+           cfg.with_tie, bool(cfg.with_dummy))
     if key in _DEV_CACHE:
         return _DEV_CACHE[key]
 
     if dev.kind == "pmos":
         c = pmos(pdk, width=w, length=l, fingers=nfing,
                  multipliers=nmult, with_substrate_tap=False,
-                 with_tie=cfg.with_tie, with_dummy=False)
+                 with_tie=cfg.with_tie, with_dummy=bool(cfg.with_dummy))
     elif dev.kind == "nmos":
         # A deep n-well needs a PCOMP guard ring around it, tied to the
         # substrate (GF180 rule DN.3). The internal body tie that makes body
@@ -158,7 +160,7 @@ def build_device(pdk, dev: Device, cfg: PlacementConfig):
         c = nmos(pdk, width=w, length=l, fingers=nfing,
                  multipliers=nmult, with_substrate_tap=False,
                  with_dnwell=False, with_tie=cfg.with_tie,
-                 with_dummy=False)
+                 with_dummy=bool(cfg.with_dummy))
     elif dev.kind == "res":
         # A netlist asking for a real passive resistor (ppolyf_u, npolyf_u,
         # ...) gets one built from PDK layers by mbg.passives, which Magic
@@ -247,6 +249,20 @@ class UnsupportedDeviceError(NotImplementedError):
 
 
 
+
+
+def _bare(name: str) -> str:
+    """Instance name without its leading X, for building XDUMMY_ names."""
+    return name[1:] if name[:1] in "Xx" and len(name) > 1 else name
+
+
+def _dummy_records(dev: Device, prefix: str, parent: str, n: int) -> list:
+    """Schematic records for ``n`` layout dummy gates (D=G=S=B on the bulk net)."""
+    net = (dev.terminals or {}).get("body") or ""
+    w = drawn_geometry(dev)[0]
+    l = dev.length or 0.5
+    return [{"name": f"{prefix}_{k}", "for": parent, "model": dev.model,
+             "w": float(w), "l": float(l), "net": net} for k in range(int(n))]
 
 
 def terminal_port_names(dev: Device) -> Dict[str, List[str]]:
@@ -611,6 +627,19 @@ def place(ctx, pdk, cfg: Optional[PlacementConfig] = None) -> Component:
             grounds = {n.lower() for n in ctx.ground_nets} | {'0', 'gnd', 'vss'}
             if getattr(dev, 'needs_dnwell', False) or (body and body.lower() not in grounds):
                 raise ValueError(f'{dev.name}: independent body bias is not supported')
+
+    # glayout draws one dummy gate at each end of every multiplier row
+    ctx.metrics["dummy_fingers_expected"] = 0
+    ctx.metrics["dummy_instances"] = []
+    if cfg.with_dummy:
+        for d in sorted(ctx.devices):
+            dv = ctx.devices[d]
+            if not dv.is_mos:
+                continue
+            n = 2 * drawn_geometry(dv)[2]
+            ctx.metrics["dummy_fingers_expected"] += n
+            ctx.metrics["dummy_instances"].extend(
+                _dummy_records(dv, f"XDUMMY_{_bare(d)}", d, n))
 
     # 1. build every device once so we know its true size
     comps: Dict[str, object] = {}

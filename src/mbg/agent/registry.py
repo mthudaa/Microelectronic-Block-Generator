@@ -242,7 +242,7 @@ TOOLS: List[Tool] = [
          "SPICE -> GDS with placement and grid routing, then Magic "
          "DRC, netgen LVS and PEX.",
          _obj({"netlist": _NETLIST, "pdk": _PDK, "design": _DESIGN,
-               "placement": O("PlacementConfig overrides, e.g. {channel_x: 3}"),
+               "placement": O("PlacementConfig overrides, e.g. {channel_x: 3}; with_dummy (default true) draws dummy gates on every MOS device, false turns them off"),
                "router": O("RouterConfig overrides"),
                "macro_config": FILE_OR_OBJ("Ordinary guard rings and configurable physical pins"),
                "verify": B("Run DRC/LVS/PEX after layout (default true)"),

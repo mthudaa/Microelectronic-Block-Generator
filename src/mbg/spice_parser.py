@@ -695,3 +695,74 @@ def build_design_context(config, pdk=None, name=None, profile=None):
 
     # Public placement consumes the flat device/net graph without synthesizing constraints.
     return ctx
+
+
+_DUMMY_PREFIX = "XDUMMY_"
+_DUMMY_HEADER = "* MBG layout dummy gates: D=G=S=B on the bulk net, no current"
+
+
+def _fmt_dummy_value(v: float, unit: str) -> str:
+    return f"{float(v):g}{unit}"
+
+
+def add_layout_dummies(text: str, dummies: list, source_devices: dict = None) -> str:
+    """List the layout's dummy gates in a schematic netlist.
+
+    Removes any earlier ``XDUMMY_*`` lines (with their ``+`` continuations),
+    then inserts one fully shorted MOS per record before the ``.ends`` of the
+    first ``.subckt`` (or at the end when there is none).  The W/L unit style
+    (``2u`` or unitless) follows the parent device's instance line.
+    ``source_devices`` is accepted for callers that already know the parents.
+    """
+    if not dummies:
+        return text
+    lines = text.splitlines()
+    kept, skipping = [], False
+    for ln in lines:
+        st = ln.strip()
+        if skipping and st.startswith("+"):
+            continue
+        skipping = False
+        if st.upper().startswith(_DUMMY_PREFIX):
+            skipping = True
+            continue
+        if st == _DUMMY_HEADER:
+            continue
+        kept.append(ln)
+    lines = kept
+
+    first_tok = {}
+    for ln in lines:
+        t = ln.split()
+        if t and not ln.lstrip().startswith(("*", "+", ".")):
+            first_tok.setdefault(t[0], ln)
+
+    def unit_for(parent: str) -> str:
+        import re
+        ln = first_tok.get(parent)
+        if ln is None:
+            return "u"
+        m = re.search(r"\b[wWlL]\s*=\s*([-+0-9.eE]+)([a-zA-Z]*)", ln)
+        if m is None:
+            return "u"
+        return "u" if m.group(2).lower().startswith("u") else ""
+
+    out = [_DUMMY_HEADER]
+    for d in dummies:
+        u = unit_for(d.get("for", ""))
+        n = d["net"]
+        out.append(f"{d['name']} {n} {n} {n} {n} {d['model']} "
+                   f"L={_fmt_dummy_value(d['l'], u)} W={_fmt_dummy_value(d['w'], u)} nf=1")
+    idx = None
+    for i, ln in enumerate(lines):
+        if ln.strip().lower().startswith(".subckt"):
+            for j in range(i + 1, len(lines)):
+                if lines[j].strip().lower().startswith(".ends"):
+                    idx = j
+                    break
+            break
+    if idx is None:
+        lines.extend(out)
+    else:
+        lines[idx:idx] = out
+    return "\n".join(lines) + ("\n" if text.endswith("\n") or idx is None else "")

@@ -109,7 +109,16 @@ def _with_checks_ctx(netlist_input,profile,*,gds_path,mode,add_labels,verbosity,
                         pdk=profile.name,macro_config=macro_config)
     write_gds_foundry(r['component'],gds_path)
     r.update(pdk=profile.name,gds_path=gds_path,outdir=outdir,cell_name=name)
-    Path(outdir,name+'.spice').write_text(_canonical_passive_params(netlist_input))
+    _mx = getattr(r.get('context'),'metrics',None) or {}
+    dummies = list(_mx.get('dummy_instances') or [])
+    schem = _canonical_passive_params(netlist_input)
+    if dummies:
+        from mbg.spice_parser import add_layout_dummies
+        schem = add_layout_dummies(schem,dummies)
+    Path(outdir,name+'.spice').write_text(schem)
+    r['schematic_dummies'] = len(dummies)
+    r['dummy_instances'] = dummies
+    expected_dummies = int(_mx.get('dummy_fingers_expected') or 0) or None
     r['svg_path'] = None
     try:
         import gdstk
@@ -119,7 +128,7 @@ def _with_checks_ctx(netlist_input,profile,*,gds_path,mode,add_labels,verbosity,
     except Exception:
         pass
     for key,call in (('drc',lambda:run_drc(gds_path,cell_name=name,workdir=outdir)),
-                     ('lvs',lambda:run_lvs(gds_path,str(Path(outdir)/(name+'.spice')),cell_name=name,workdir=outdir)),
+                     ('lvs',lambda:run_lvs(gds_path,str(Path(outdir)/(name+'.spice')),cell_name=name,workdir=outdir,expected_unused_mos=expected_dummies)),
                      ('pex',lambda:run_pex(gds_path,cell_name=name,mode=2,workdir=outdir))):
         try:
             r[key] = call()

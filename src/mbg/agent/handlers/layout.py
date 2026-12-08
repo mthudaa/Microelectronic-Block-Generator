@@ -99,6 +99,7 @@ def generate(args, ctx) -> Result:
         "routed_nets": m.get("routed_nets"), "total_nets": m.get("total_nets"),
         "wire_length_um": m.get("wire_length"), "vias": m.get("via_count"),
         "internal_clean": bool(ver.get("clean")),
+        "schematic_dummies": res.get("schematic_dummies"),
     }
     arts = {"gds": res.get("gds_path"), "layout_txt": outdir / "layout.txt",
             "layout_json": outdir / "layout.json", "svg": res.get("svg_path")}

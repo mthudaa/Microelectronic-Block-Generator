@@ -31,6 +31,11 @@ width matches the schematic. `scripts/qualify_multifinger.py` checks `nf` up to
 4 and `m` up to 24 (single devices, differential pairs, current mirrors and a
 5T OTA) with Magic DRC, netgen LVS, internal connectivity, PEX and extracted
 channel width.
+Dummy gates: every MOS device is drawn with glayout dummy gates (one at each end
+of every multiplier row) by default. `placement: {"with_dummy": false}` turns them
+off. The dummies are listed as `XDUMMY_*` lines in the schematic netlist
+`<cell>.spice` and compared explicitly by LVS (`dummy_mode: explicit`).
+
 Unsupported device/layout requests produce a diagnostic instead of a substitute
 physical device. Use trusted input files and licensed, locally installed PDKs.
 

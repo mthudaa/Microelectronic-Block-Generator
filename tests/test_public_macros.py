@@ -16,7 +16,7 @@ def test_macro_defaults_disabled_and_rejects_excluded_options():
 def test_placement_rejects_isolation_matching_and_dummy_controls():
     from mbg.placement_engine import PlacementConfig
     for value in ({"with_dnwell": True}, {"dnwell_devices": ["M1"]},
-                  {"with_dummy": True}, {"hints": {"groups": []}},
+                  {"hints": {"groups": []}},
                   {"hints": {"array": []}}):
         with pytest.raises(ValueError):
             PlacementConfig(**value)

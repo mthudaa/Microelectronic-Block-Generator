@@ -864,9 +864,15 @@ def _flatten_netlist(extracted_path, out_path=None):
 
 
 
+def _dummy_mode(sch_text):
+    """``"explicit"`` when the schematic lists fully shorted MOS (its dummy
+    gates), so LVS compares them as devices; ``"filtered"`` otherwise."""
+    return "explicit" if remove_shorted_mos(sch_text)[1] else "filtered"
+
+
 def run_lvs(gds_path, netlist_path=None, netlist_content=None,
             cell_name=None, workdir=None, auto_fix_ports=True,
-            timeout=600):
+            timeout=600, expected_unused_mos=None):
     """Run Layout vs Schematic via netgen with auto port-order fix + flatten.
 
     Compares extraction with the original schematic. Shorts are never
@@ -888,6 +894,11 @@ def run_lvs(gds_path, netlist_path=None, netlist_content=None,
         workdir: Working directory (temp dir if None).
         auto_fix_ports: If True, extracts layout netlist and reorders its
             ports to match the schematic before running LVS.
+        expected_unused_mos: How many dummy gates the layout was drawn with.
+            When the schematic lists its dummies (``XDUMMY_*``) they are
+            compared explicitly and the schematic count must equal this;
+            otherwise fully shorted MOS are filtered from both sides and
+            layout - schematic must equal it.
 
     """
     _check_env()
@@ -933,22 +944,34 @@ def run_lvs(gds_path, netlist_path=None, netlist_content=None,
         if sch_ports:
             fix_port_order(flat_path, sch_ports, cell=cell)
         xtr_path = flat_path
-        # Apply the same dummy rule to both comparison copies. The raw
-        # extraction and the input schematic are not modified.
-        for side, source in (("layout", xtr_path), ("schematic", sch_path)):
-            with open(source) as f:
-                filtered, removed = remove_shorted_mos(f.read())
-            if not removed:
-                continue
-            target = os.path.join(wd, f"{cell}.lvs_{side}.spice")
-            with open(target, "w") as f:
-                f.write(filtered)
-            print(f"  [LVS] {removed} fully shorted MOS (dummies) left out "
-                  f"of the {side} comparison netlist")
-            if side == "layout":
-                xtr_path = target
-            else:
-                sch_path = target
+        # Explicit mode: the schematic lists its dummy gates, so netgen
+        # compares them as devices and nothing is removed from either side.
+        # Filtered mode: the same rule is applied to both comparison copies.
+        # The raw extraction and the input schematic are not modified.
+        dummy_mode = _dummy_mode(sch_text)
+        unused = {"layout": remove_shorted_mos(open(xtr_path).read())[1],
+                  "schematic": remove_shorted_mos(sch_text)[1],
+                  "expected": expected_unused_mos,
+                  "removed": dummy_mode == "filtered"}
+        if dummy_mode == "explicit":
+            print(f"  [LVS] dummy gates compared explicitly: "
+                  f"{unused['schematic']} listed in the schematic, "
+                  f"{unused['layout']} in the layout")
+        else:
+            for side, source in (("layout", xtr_path), ("schematic", sch_path)):
+                with open(source) as f:
+                    filtered, removed = remove_shorted_mos(f.read())
+                if not removed:
+                    continue
+                target = os.path.join(wd, f"{cell}.lvs_{side}.spice")
+                with open(target, "w") as f:
+                    f.write(filtered)
+                print(f"  [LVS] {removed} fully shorted MOS (dummies) left out "
+                      f"of the {side} comparison netlist")
+                if side == "layout":
+                    xtr_path = target
+                else:
+                    sch_path = target
     else:
         # LVS depends on extraction; without an extracted netlist there is
         # nothing to compare and the stage is SKIPPED, not failed-open.
@@ -1082,6 +1105,29 @@ def run_lvs(gds_path, netlist_path=None, netlist_content=None,
     summary = _parse_lvs_summary(report_path)
 
     # ── Fallback: permute D/S and retry ──
+    summary["unused_mos_filtered"] = unused
+    summary["dummy_mode"] = dummy_mode
+    if dummy_mode == "explicit":
+        summary["dummies_compared"] = unused["schematic"]
+        if (expected_unused_mos is not None
+                and unused["schematic"] != int(expected_unused_mos)):
+            summary["match"] = False
+            summary["message"] = (
+                f"LVS FAIL: the schematic lists {unused['schematic']} dummy gate(s) "
+                f"but the layout was drawn with {int(expected_unused_mos)}; "
+                f"netgen said: {summary.get('message')}")
+            print(f"  [LVS] {summary['message']}")
+    elif (expected_unused_mos is not None
+            and unused["layout"] - unused["schematic"] != int(expected_unused_mos)):
+        summary["match"] = False
+        summary["message"] = (
+            f"LVS FAIL: {unused['layout']} fully shorted MOS device(s) were "
+            f"filtered from the layout ({unused['schematic']} from the "
+            f"schematic) but the layout was drawn with "
+            f"{int(expected_unused_mos)} dummy gate(s); netgen said: "
+            f"{summary.get('message')}")
+        print(f"  [LVS] {summary['message']}")
+    summary["status"] = PASS if summary["match"] else FAIL
     return {"match": summary["match"], "status": summary["status"],
             "stage": "lvs", "report_path": report_path,
             "log": log.strip(), "summary": summary,

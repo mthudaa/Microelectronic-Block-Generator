@@ -56,6 +56,11 @@ A generated GDS is not sign-off: DRC, LVS, extraction, extracted simulation and
 specifications each require their own evidence. Missing checks stay NOT RUN or
 NOT AVAILABLE. Ordinary macro views do not imply an executed integration flow.
 
+Dummy gates: every MOS device is drawn with glayout dummy gates (one at each end
+of every multiplier row) by default. `placement: {"with_dummy": false}` turns them
+off. The dummies are listed as `XDUMMY_*` lines in the schematic netlist
+`<cell>.spice` and compared explicitly by LVS (`dummy_mode: explicit`).
+
 ## Agents and MCP
 
 The same public registry serves CLI and MCP clients. [Agent instructions](AGENTS.md)

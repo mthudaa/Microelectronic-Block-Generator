@@ -198,7 +198,7 @@ SPICE -> GDS with placement and grid routing, then Magic DRC, netgen LVS and PEX
 | `<netlist>` / `--netlist` | string | Path to a SPICE file with exactly one .subckt. Omit when --design names a workspace that has one. |
 | `--pdk` | string | PDK variant or family: gf180mcuD (default), gf180, sky130A, sky130. Omit to infer it from the netlist's device models. |
 | `--design` | string | Design workspace name (from `mbg design init`). Artifacts then go to ~/mbg/<design>/<stage>/ instead of ~/mbg/runs/. |
-| `--placement` | object | PlacementConfig overrides, e.g. {channel_x: 3} |
+| `--placement` | object | PlacementConfig overrides, e.g. {channel_x: 3}; with_dummy (default true) draws dummy gates on every MOS device, false turns them off |
 | `--router` | object | RouterConfig overrides |
 | `--macro-config` | object/string | Ordinary guard rings and configurable physical pins (inline JSON object, or a path to a .json file) |
 | `--verify` | boolean | Run DRC/LVS/PEX after layout (default true) |

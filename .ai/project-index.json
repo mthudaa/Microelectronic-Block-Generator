@@ -22,7 +22,7 @@
         "path": "src/mbg/analysis.py"
       },
       {
-        "lines": 1184,
+        "lines": 1230,
         "path": "src/mbg/checks.py"
       },
       {
@@ -78,11 +78,11 @@
         "path": "src/mbg/pdk_rules.py"
       },
       {
-        "lines": 291,
+        "lines": 300,
         "path": "src/mbg/pipeline.py"
       },
       {
-        "lines": 820,
+        "lines": 849,
         "path": "src/mbg/placement_engine.py"
       },
       {
@@ -102,7 +102,7 @@
         "path": "src/mbg/specs.py"
       },
       {
-        "lines": 697,
+        "lines": 768,
         "path": "src/mbg/spice_parser.py"
       },
       {
