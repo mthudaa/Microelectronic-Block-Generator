@@ -43,6 +43,21 @@ XMPR FIRST MIR VDD VDD pfet_03v3 w=6u l=1u
 XMOUTN OUT IBIAS VSS VSS nfet_03v3 w=7.0u l=.5u
 XMOUTP OUT FIRST VDD VDD pfet_03v3 w=5.8050u l=0.28u
 XCC FIRST OUT cap_mim_2f0_m4m5_noshield c_width=36.0u c_length=36.0u
+* Layout dummy gates (drain=gate=source=bulk on the bulk net; carry no current)
+XDUMMY_N0 VSS VSS VSS VSS nfet_03v3 l=0.5u w=7u nf=1
+XDUMMY_N1 VSS VSS VSS VSS nfet_03v3 l=0.5u w=7u nf=1
+XDUMMY_N2 VSS VSS VSS VSS nfet_03v3 l=1u w=4u nf=1
+XDUMMY_N3 VSS VSS VSS VSS nfet_03v3 l=1u w=4u nf=1
+XDUMMY_N4 VSS VSS VSS VSS nfet_03v3 l=1u w=4u nf=1
+XDUMMY_N5 VSS VSS VSS VSS nfet_03v3 l=1u w=4u nf=1
+XDUMMY_N6 VSS VSS VSS VSS nfet_03v3 l=1.4u w=1u nf=1
+XDUMMY_N7 VSS VSS VSS VSS nfet_03v3 l=1.4u w=1u nf=1
+XDUMMY_N8 VSS VSS VSS VSS nfet_03v3 l=1.4u w=1u nf=1
+XDUMMY_N9 VSS VSS VSS VSS nfet_03v3 l=1.4u w=1u nf=1
+XDUMMY_P0 VDD VDD VDD VDD pfet_03v3 l=1u w=6u nf=1
+XDUMMY_P1 VDD VDD VDD VDD pfet_03v3 l=1u w=6u nf=1
+XDUMMY_P2 VDD VDD VDD VDD pfet_03v3 l=1u w=6u nf=1
+XDUMMY_P3 VDD VDD VDD VDD pfet_03v3 l=1u w=6u nf=1
 .ends d08_gpt62sol_ota
 
 .subckt d08_gpt62sol_cmp VDD VSS INP INN CLK OUTP OUTN
@@ -57,6 +72,17 @@ XMON OUTN CLK VDD VDD pfet_03v3 W=2u L=0.28u nf=1
 XMOP OUTP CLK VDD VDD pfet_03v3 W=2u L=0.28u nf=1
 XMDP DP CLK VDD VDD pfet_03v3 W=1.5u L=0.28u nf=1
 XMDN DN CLK VDD VDD pfet_03v3 W=1.5u L=0.28u nf=1
+* Layout dummy gates (drain=gate=source=bulk on the bulk net; carry no current)
+XDUMMY_N0 VSS VSS VSS VSS nfet_03v3 L=0.28u W=5u nf=1
+XDUMMY_N1 VSS VSS VSS VSS nfet_03v3 L=0.28u W=5u nf=1
+XDUMMY_N2 VSS VSS VSS VSS nfet_03v3 L=0.28u W=5u nf=1
+XDUMMY_N3 VSS VSS VSS VSS nfet_03v3 L=0.28u W=5u nf=1
+XDUMMY_N4 VSS VSS VSS VSS nfet_03v3 L=0.55u W=6u nf=1
+XDUMMY_N5 VSS VSS VSS VSS nfet_03v3 L=0.55u W=6u nf=1
+XDUMMY_P0 VDD VDD VDD VDD pfet_03v3 L=0.28u W=5u nf=1
+XDUMMY_P1 VDD VDD VDD VDD pfet_03v3 L=0.28u W=5u nf=1
+XDUMMY_P2 VDD VDD VDD VDD pfet_03v3 L=0.28u W=5u nf=1
+XDUMMY_P3 VDD VDD VDD VDD pfet_03v3 L=0.28u W=5u nf=1
 .ends d08_gpt62sol_cmp
 
 .subckt d08_gpt62sol_vref VDD VSS VREF IBIAS
@@ -65,6 +91,15 @@ XMNO PG IBIAS VSS VSS nfet_03v3 W=1.780u L=1.20u nf=1
 XMPI PG PG VDD VDD pfet_03v3 W=2.800u L=3.50u nf=1
 XMPO VREF PG VDD VDD pfet_03v3 W=2.800u L=3.50u nf=1
 XMR VREF VREF VSS VSS nfet_03v3 W=0.600u L=0.56u nf=1
+* Layout dummy gates (drain=gate=source=bulk on the bulk net; carry no current)
+XDUMMY_N0 VSS VSS VSS VSS nfet_03v3 L=1.2u W=1.78u nf=1
+XDUMMY_N1 VSS VSS VSS VSS nfet_03v3 L=1.2u W=1.78u nf=1
+XDUMMY_N2 VSS VSS VSS VSS nfet_03v3 L=1.2u W=2u nf=1
+XDUMMY_N3 VSS VSS VSS VSS nfet_03v3 L=1.2u W=2u nf=1
+XDUMMY_P0 VDD VDD VDD VDD pfet_03v3 L=3.5u W=2.8u nf=1
+XDUMMY_P1 VDD VDD VDD VDD pfet_03v3 L=3.5u W=2.8u nf=1
+XDUMMY_P2 VDD VDD VDD VDD pfet_03v3 L=3.5u W=2.8u nf=1
+XDUMMY_P3 VDD VDD VDD VDD pfet_03v3 L=3.5u W=2.8u nf=1
 .ends d08_gpt62sol_vref
 
 .subckt d08_opus55_ota VDD VSS INP INN OUT IBIAS
@@ -78,6 +113,25 @@ XM6 OUT DL VDD VDD pfet_03v3 W=60u L=1u nf=6
 XM7 NM DR VDD VDD pfet_03v3 W=60u L=1u nf=6
 XM8 NM NM VSS VSS nfet_03v3 W=20u L=1u nf=4
 XM9 OUT NM VSS VSS nfet_03v3 W=18.7u L=1u nf=4
+* Layout dummy gates (drain=gate=source=bulk on the bulk net; carry no current)
+XDUMMY_N0 VSS VSS VSS VSS nfet_03v3 L=1u W=4.68u nf=1
+XDUMMY_N1 VSS VSS VSS VSS nfet_03v3 L=1u W=4.68u nf=1
+XDUMMY_N2 VSS VSS VSS VSS nfet_03v3 L=1u W=5u nf=1
+XDUMMY_N3 VSS VSS VSS VSS nfet_03v3 L=1u W=5u nf=1
+XDUMMY_N4 VSS VSS VSS VSS nfet_03v3 L=1u W=6u nf=1
+XDUMMY_N5 VSS VSS VSS VSS nfet_03v3 L=1u W=6u nf=1
+XDUMMY_N6 VSS VSS VSS VSS nfet_03v3 L=2u W=4u nf=1
+XDUMMY_N7 VSS VSS VSS VSS nfet_03v3 L=2u W=4u nf=1
+XDUMMY_N8 VSS VSS VSS VSS nfet_03v3 L=2u W=4u nf=1
+XDUMMY_N9 VSS VSS VSS VSS nfet_03v3 L=2u W=4u nf=1
+XDUMMY_P0 VDD VDD VDD VDD pfet_03v3 L=1u W=10u nf=1
+XDUMMY_P1 VDD VDD VDD VDD pfet_03v3 L=1u W=10u nf=1
+XDUMMY_P2 VDD VDD VDD VDD pfet_03v3 L=1u W=10u nf=1
+XDUMMY_P3 VDD VDD VDD VDD pfet_03v3 L=1u W=10u nf=1
+XDUMMY_P4 VDD VDD VDD VDD pfet_03v3 L=1u W=10u nf=1
+XDUMMY_P5 VDD VDD VDD VDD pfet_03v3 L=1u W=10u nf=1
+XDUMMY_P6 VDD VDD VDD VDD pfet_03v3 L=1u W=10u nf=1
+XDUMMY_P7 VDD VDD VDD VDD pfet_03v3 L=1u W=10u nf=1
 .ends d08_opus55_ota
 
 .subckt d08_opus55_cmp VDD VSS INP INN CLK OUTP OUTN
@@ -92,6 +146,13 @@ XMRST1 OUTP CLK VDD VDD pfet_03v3 W=4u L=0.28u nf=1
 XMRST2 OUTN CLK VDD VDD pfet_03v3 W=4u L=0.28u nf=1
 XMRST3 X CLK VDD VDD pfet_03v3 W=4u L=0.28u nf=1
 XMRST4 Y CLK VDD VDD pfet_03v3 W=4u L=0.28u nf=1
+* Layout dummy gates (drain=gate=source=bulk on the bulk net; carry no current)
+XDUMMY_N0 VSS VSS VSS VSS nfet_03v3 L=0.5u W=4u nf=1
+XDUMMY_N1 VSS VSS VSS VSS nfet_03v3 L=0.5u W=4u nf=1
+XDUMMY_N2 VSS VSS VSS VSS nfet_03v3 L=0.5u W=8u nf=1
+XDUMMY_N3 VSS VSS VSS VSS nfet_03v3 L=0.5u W=8u nf=1
+XDUMMY_P0 VDD VDD VDD VDD pfet_03v3 L=0.5u W=4u nf=1
+XDUMMY_P1 VDD VDD VDD VDD pfet_03v3 L=0.5u W=4u nf=1
 .ends d08_opus55_cmp
 
 .subckt d08_opus55_vref VDD VSS VREF IBIAS
@@ -100,6 +161,15 @@ XM2 PG IBIAS VSS VSS nfet_03v3 W=8u L=2u nf=2
 XM3 PG PG VDD VDD pfet_03v3 W=16u L=2u nf=2
 XM4 VREF PG VDD VDD pfet_03v3 W=16u L=2u nf=2
 XM5 VREF VREF VSS VSS nfet_03v3 W=1.25u L=0.5u nf=1
+* Layout dummy gates (drain=gate=source=bulk on the bulk net; carry no current)
+XDUMMY_N0 VSS VSS VSS VSS nfet_03v3 L=2u W=4u nf=1
+XDUMMY_N1 VSS VSS VSS VSS nfet_03v3 L=2u W=4u nf=1
+XDUMMY_N2 VSS VSS VSS VSS nfet_03v3 L=2u W=4u nf=1
+XDUMMY_N3 VSS VSS VSS VSS nfet_03v3 L=2u W=4u nf=1
+XDUMMY_P0 VDD VDD VDD VDD pfet_03v3 L=2u W=8u nf=1
+XDUMMY_P1 VDD VDD VDD VDD pfet_03v3 L=2u W=8u nf=1
+XDUMMY_P2 VDD VDD VDD VDD pfet_03v3 L=2u W=8u nf=1
+XDUMMY_P3 VDD VDD VDD VDD pfet_03v3 L=2u W=8u nf=1
 .ends d08_opus55_vref
 
 .subckt d08_gemini4argon_ota VDD VSS INP INN OUT IBIAS
@@ -113,6 +183,25 @@ XM6 N3 N1 VDD VDD pfet_03v3 L=1.2u W=12u nf=4
 XM7 OUT N2 VDD VDD pfet_03v3 L=1.2u W=12u nf=4
 XM8 N3 N3 VSS VSS nfet_03v3 L=1.2u W=6.08u nf=2
 XM9 OUT N3 VSS VSS nfet_03v3 L=1.2u W=6u nf=2
+* Layout dummy gates (drain=gate=source=bulk on the bulk net; carry no current)
+XDUMMY_N0 VSS VSS VSS VSS nfet_03v3 L=1.2u W=3u nf=1
+XDUMMY_N1 VSS VSS VSS VSS nfet_03v3 L=1.2u W=3u nf=1
+XDUMMY_N2 VSS VSS VSS VSS nfet_03v3 L=1.2u W=3.04u nf=1
+XDUMMY_N3 VSS VSS VSS VSS nfet_03v3 L=1.2u W=3.04u nf=1
+XDUMMY_N4 VSS VSS VSS VSS nfet_03v3 L=2u W=2u nf=1
+XDUMMY_N5 VSS VSS VSS VSS nfet_03v3 L=2u W=2u nf=1
+XDUMMY_N6 VSS VSS VSS VSS nfet_03v3 L=2u W=2u nf=1
+XDUMMY_N7 VSS VSS VSS VSS nfet_03v3 L=2u W=2u nf=1
+XDUMMY_N8 VSS VSS VSS VSS nfet_03v3 L=2u W=4u nf=1
+XDUMMY_N9 VSS VSS VSS VSS nfet_03v3 L=2u W=4u nf=1
+XDUMMY_P0 VDD VDD VDD VDD pfet_03v3 L=1.2u W=3u nf=1
+XDUMMY_P1 VDD VDD VDD VDD pfet_03v3 L=1.2u W=3u nf=1
+XDUMMY_P2 VDD VDD VDD VDD pfet_03v3 L=1.2u W=3u nf=1
+XDUMMY_P3 VDD VDD VDD VDD pfet_03v3 L=1.2u W=3u nf=1
+XDUMMY_P4 VDD VDD VDD VDD pfet_03v3 L=1.5u W=3u nf=1
+XDUMMY_P5 VDD VDD VDD VDD pfet_03v3 L=1.5u W=3u nf=1
+XDUMMY_P6 VDD VDD VDD VDD pfet_03v3 L=1.5u W=3u nf=1
+XDUMMY_P7 VDD VDD VDD VDD pfet_03v3 L=1.5u W=3u nf=1
 .ends d08_gemini4argon_ota
 
 .subckt d08_gemini4argon_cmp VDD VSS INP INN CLK OUTP OUTN
@@ -136,6 +225,13 @@ XM_R_OUTP OUTP CLK VDD VDD pfet_03v3 W=1.0u L=0.28u nf=2
 XM_R_OUTN OUTN CLK VDD VDD pfet_03v3 W=1.0u L=0.28u nf=2
 XM_R_DP   DP   CLK VDD VDD pfet_03v3 W=1.0u L=0.28u nf=2
 XM_R_DN   DN   CLK VDD VDD pfet_03v3 W=1.0u L=0.28u nf=2
+* Layout dummy gates (drain=gate=source=bulk on the bulk net; carry no current)
+XDUMMY_N0 VSS VSS VSS VSS nfet_03v3 L=0.28u W=3u nf=1
+XDUMMY_N1 VSS VSS VSS VSS nfet_03v3 L=0.28u W=3u nf=1
+XDUMMY_N2 VSS VSS VSS VSS nfet_03v3 L=0.3u W=2.4u nf=1
+XDUMMY_N3 VSS VSS VSS VSS nfet_03v3 L=0.3u W=2.4u nf=1
+XDUMMY_P0 VDD VDD VDD VDD pfet_03v3 L=0.28u W=1.8u nf=1
+XDUMMY_P1 VDD VDD VDD VDD pfet_03v3 L=0.28u W=1.8u nf=1
 .ends d08_gemini4argon_cmp
 
 .subckt d08_gemini4argon_vref VDD VSS VREF IBIAS
@@ -146,6 +242,19 @@ XM4 PG IBIAS NCAS2 VSS nfet_03v3 W=8.0u L=0.40u nf=4
 XM5 PG PG VDD VDD pfet_03v3 W=16.0u L=4.0u nf=4
 XM6 VREF PG VDD VDD pfet_03v3 W=16.0u L=4.0u nf=4
 XM7 VREF VREF VSS VSS nfet_03v3 W=1.27u L=0.50u nf=1
+* Layout dummy gates (drain=gate=source=bulk on the bulk net; carry no current)
+XDUMMY_N0 VSS VSS VSS VSS nfet_03v3 L=0.4u W=2u nf=1
+XDUMMY_N1 VSS VSS VSS VSS nfet_03v3 L=0.4u W=2u nf=1
+XDUMMY_N2 VSS VSS VSS VSS nfet_03v3 L=0.4u W=2u nf=1
+XDUMMY_N3 VSS VSS VSS VSS nfet_03v3 L=0.4u W=2u nf=1
+XDUMMY_N4 VSS VSS VSS VSS nfet_03v3 L=2u W=1u nf=1
+XDUMMY_N5 VSS VSS VSS VSS nfet_03v3 L=2u W=1u nf=1
+XDUMMY_N6 VSS VSS VSS VSS nfet_03v3 L=2u W=1u nf=1
+XDUMMY_N7 VSS VSS VSS VSS nfet_03v3 L=2u W=1u nf=1
+XDUMMY_P0 VDD VDD VDD VDD pfet_03v3 L=4u W=4u nf=1
+XDUMMY_P1 VDD VDD VDD VDD pfet_03v3 L=4u W=4u nf=1
+XDUMMY_P2 VDD VDD VDD VDD pfet_03v3 L=4u W=4u nf=1
+XDUMMY_P3 VDD VDD VDD VDD pfet_03v3 L=4u W=4u nf=1
 .ends d08_gemini4argon_vref
 
 .subckt d08_esd VDD to_gate ASIG3V3 VSS
@@ -166,6 +275,9 @@ XMREF VBN VBN VSS VSS nfet_03v3 w=4u l=2u nf=2
 XMN PBIAS VBN VSS VSS nfet_03v3 w=4u l=2u nf=2
 XMPREF PBIAS PBIAS VDD VDD pfet_03v3 w=8u l=2u nf=2
 XMPOUT IOUT PBIAS VDD VDD pfet_03v3 w=8u l=2u nf=2
+* Layout dummy gates (drain=gate=source=bulk on the bulk net; carry no current)
+XDUMMY_P0 VDD VDD VDD VDD pfet_03v3 l=2u w=4u nf=1
+XDUMMY_P1 VDD VDD VDD VDD pfet_03v3 l=2u w=4u nf=1
 .ends d08_bias_source
 
 * NEURO1B: Axon-Hillock neuron for the D08 frame. Leak is biased from the shared VBN.

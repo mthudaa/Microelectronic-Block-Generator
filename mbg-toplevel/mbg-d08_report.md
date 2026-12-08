@@ -38,18 +38,37 @@ Block, instance and net names inside the layout, netlists and DEF use the identi
 - Simulation: top-level post-layout bench (typical, 27 C) re-run 2026-12-02 on the netlist from this layout: operating points identical to the committed netlist, transient waveforms within 0.17 mV; the 45-corner harness was not re-run (identical netlist content).
 - LVS through `lvs_config.json` (`$LVS_ROOT` flow, d-m-bailey/extra_be_checks): NOT RUN.
 
+## Update 2026-12-08
+
+- Change (chipathon issue #20, d-m-bailey): the 102 layout dummy MOS (drain = gate = source = bulk on the bulk net, no current) are now listed in the schematic netlists `mbg-d08.spice`, `mbg-d08_lvs.spice` and `mbg-d08_pre_sim.spice` as `XDUMMY_N*` / `XDUMMY_P*`, before each block's `.ends`. Per block: gpt62sol_ota 14, gpt62sol_cmp 10, gpt62sol_vref 8, opus55_ota 18, opus55_cmp 6, opus55_vref 8, gemini4argon_ota 18, gemini4argon_cmp 6, gemini4argon_vref 12, bias_source 2. Layout unchanged (GDS sha256 `7460bfab...`).
+- LVS: match vs `mbg-d08.spice`, 31/31 devices, 39/39 nets at the top level; dummies compared explicitly, 102 schematic = 102 layout (no shorted-MOS filter). Removing one dummy line makes LVS fail, so the dummies are checked.
+- DRC: Magic 0, KLayout 0 on the same GDS (MBG MCP, PDK 2fdf40d5).
+- Frame: block outline and the 16 pins match the committee `def/D08_BV.def` (605 x 1110 um; every DEF Metal2 pin rectangle covered and labelled).
+- Layout picture: `mbg_d08_layout.png` (KLayout, PDK layer colours).
+- Simulation (re-run 2026-12-08, ngspice-47, typical, 27 C, top-level benches `mbg-d08_pre_tb.spice` / `mbg-d08_post_tb.spice`, op + 100 us transient; PDK paths pointed at the local install, benches otherwise unchanged). All three runs completed with no errors or convergence warnings.
+
+  | Signal | Pre-layout, previous netlist | Pre-layout, netlist with dummies | Post-layout (PEX) |
+  |---|---|---|---|
+  | `deepseek_vref` / `gpt_vref` / `oxa_vref` (op) | 1.20335 / 1.20147 / 1.21199 V | identical | 1.20342 / 1.20147 / 1.21199 V |
+  | `*_cmp` outputs (op) | 3.29998-3.29999 V | identical | 3.29998-3.29999 V |
+  | `temp_out` (NEURO1B, 2 uA step) | 408.4 kHz | identical | 326.0 kHz |
+  | Largest transient difference, any of the 11 traces | | 0.0000 mV vs previous netlist | |
+
+  Adding the dummies to the schematic changes no pre-layout result (identical operating point and transient on every saved trace). The post-layout netlist is extracted from the layout, which already contained the dummies, so it is unchanged; its results agree with the earlier record (NEURO1B 408.7 / 325.9 kHz pre / post there, 408.4 / 326.0 kHz here; the 0.1 % difference is from the spike-counting method, mid-swing rising edges over the whole 100 us run). Comparator behaviour is unchanged and finding 1 still applies. The 45-corner harness was not re-run.
+
 ## Result summary
 
 | Check | Result |
 |---|---|
 | Magic DRC | **PASS**, 0 violations |
 | KLayout DRC (variant D, 5LM, MIM B deck) | **PASS**, 0 violations |
-| netgen LVS vs `mbg-d08_lvs.spice` | **PASS**, circuits match uniquely |
+| netgen LVS vs `mbg-d08.spice` / `mbg-d08_lvs.spice` | **PASS**, circuits match uniquely; 102 dummies compared explicitly (2026-12-08) |
 | Coupled PEX (Magic, mode 2) | **PASS**, 405 C, 0 R raw (`post_sim/mbg-d08.pex.raw.spice`); 318 C in the simulation netlist `post_sim/mbg-d08.pex.spice`, which leaves out the 87 capacitors of the floating name artwork (finding 6) |
 | Full-RC PEX (mode 3) | **FAIL**, Magic stops after its start message (open) |
 | Landing connectivity vs committee `D08_BV.def` | **PASS**, 124 rectangles in 16 clusters |
 | Pin names / order vs committee pad map | **PASS**, 16/16 |
 | Simulation vs the previous layout (before the manual widening) | pre-layout **identical**; post-layout: 31 of 2048 values changed by at most 3 %, no pass/fail changed |
+| Top-level simulation with dummies in the schematic (2026-12-08, typical, 27 C) | **PASS**: pre-layout identical to the previous netlist on all 11 traces; post-layout re-run matches the previous record |
 | Pre-layout simulation (harness, 45 PVT where run) | **PASS** for references and OTAs; comparators see finding 1 |
 | Post-layout simulation (capacitance-only extraction) | **PASS** for references and OTAs; comparators see finding 1 |
 | Integrated NEURO1B transient (2 uA step, top-level bench) | **PARTIAL**: spikes at 408.7 kHz pre-layout and 325.9 kHz post-layout, inside the standalone 45-PVT range (310.9-423.5 / 269.4-367.5 kHz); it couples ripple into the references (finding 3); `ibias` loading not isolated |

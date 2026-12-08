@@ -37,7 +37,9 @@ project:
 #
 # Sign-off on this GDS (mbg-toplevel/verification/):
 #   Magic DRC 0, KLayout DRC 0 (dual-engine PASS); netgen LVS match against
-#   mbg-d08_lvs.spice; coupled PEX 318 C / 0 R (same as normal orientation).
+#   mbg-d08.spice (identical to mbg-d08_lvs.spice), with the 102 layout dummy
+#   MOS listed in the schematic and compared explicitly (re-run 2026-12-08);
+#   coupled PEX 318 C / 0 R (same as normal orientation).
 #   Full-RC PEX: FAIL (Magic stops; open).
 #
 # OPEN with the organizer (@d-m-bailey):
@@ -53,6 +55,9 @@ project:
 #      needs organizer confirmation.
 #   5. Double ESD: the block's io_secondary_3p3 cells sit behind the pad's
 #      asig_5p0 secondary ESD. Confirm this is intended.
+#   6. Dummy devices (chipathon issue #20): DONE 2026-12-08. The 102 layout
+#      dummy MOS (D=G=S=B on the bulk net) are listed as XDUMMY_N*/XDUMMY_P*
+#      in mbg-d08.spice, mbg-d08_lvs.spice and mbg-d08_pre_sim.spice; layout unchanged.
 #
 # Slot order is W12..W22 up the west edge, then N01..N05 left-to-right
 # along the north edge. Coordinates are the label positions, measured from

@@ -15,8 +15,8 @@
 | top cell name equals GDS file name | PASS | yes | top cell ['mbg_d08'] vs file stem 'mbg_d08' |
 | verified GDS is this GDS | PASS | yes | sha256 7460bfabbf694851... matches |
 | PR boundary equals committee DEF DIEAREA | PASS | yes | DEF DIEAREA (0.0, 0.0, 605.0, 1110.0) um; exactly one top-level (0,0) boundary, (0.0, 0.0, 605.0, 1110.0) |
-| drc | PASS | yes | Magic 0 (MBG MCP and sign-off toolchain); KLayout 0 with the PDK 2fdf40d5 deck and 0 with the foundry deck of PDK c6d73a35 used on 2026-11-23 (646 rules); re-run 2026-12-02 |
-| lvs | PASS | yes | match vs mbg-toplevel/mbg-d08_lvs.spice: MBG MCP and sign-off toolchain (31/31 devices, 39/39 nets); 102 fully shorted dummy MOS left out of the comparison; re-run 2026-12-02 |
+| drc | PASS | yes | Magic 0 (MBG MCP and sign-off toolchain); KLayout 0 with the PDK 2fdf40d5 deck and 0 with the foundry deck of PDK c6d73a35 used on 2026-11-23 (646 rules); re-run 2026-12-02; MBG MCP re-run 2026-12-08 on the same GDS: Magic 0, KLayout 0 |
+| lvs | PASS | yes | match vs mbg-toplevel/mbg-d08_lvs.spice (identical to mbg-d08.spice): MBG MCP and sign-off toolchain (31/31 devices, 39/39 nets); the 102 layout dummy MOS are listed in the schematic (chipathon issue #20) and compared explicitly, 102 schematic = 102 layout; re-run 2026-12-08 |
 | pex_coupled | PASS | yes | Magic 8.3.681 with PDK c6d73a35: 405 C, 0 R, same netlist content as post_sim/mbg-d08.pex.raw.spice; simulation netlist derived from it matches post_sim/mbg-d08.pex.spice (87 artwork capacitors dropped); MBG MCP (Magic 8.3.709): 408 C, 0 R; re-run 2026-12-02 |
 | pex_full_rc | FAIL | no | FAIL: Magic PEX stops after its start message (open) [waived: D08 team decisions 2026-11-23: the team owns the block area only; full-RC PEX not pursued; power pads, density fill and wafer.space frame confirmation are handled by the Chipathon committee; post-layout results are scored by the committee testbench; NEURO1B replaces the temperature sensor on temp_out/W12 with the pin name kept] |
 | landing_connectivity | PASS | yes | 124 rectangles in 16 clusters against the committee D08_BV.def; re-run 2026-12-02, identical to the previous record |
