@@ -1,5 +1,5 @@
 {
-  "gds_sha256": "7460bfabbf694851fa1cee7e6b495bcd1f91e80a0467675328b80562627cc25f",
+  "gds_sha256": "1ce33d2cfbd3cf1edae27b5a5fdc056641ff5c138137d2337ad2c0fb2ac640f3",
   "orientation": "normal (mirror_x=false, mirror_y=false); matches committee D08_BV.def",
   "legs": {
     "drc": "PASS",
@@ -9,17 +9,17 @@
     "landing_connectivity": "PASS"
   },
   "notes": {
-    "drc": "Magic 0 (MBG MCP and sign-off toolchain); KLayout 0 with the PDK 2fdf40d5 deck and 0 with the foundry deck of PDK c6d73a35 used on 2026-11-23 (646 rules); re-run 2026-12-02; MBG MCP re-run 2026-12-08 on the same GDS: Magic 0, KLayout 0",
-    "lvs": "match vs mbg-toplevel/mbg-d08_lvs.spice (identical to mbg-d08.spice): MBG MCP and sign-off toolchain (31/31 devices, 39/39 nets); the 102 layout dummy MOS are listed in the schematic (chipathon issue #20) and compared explicitly, 102 schematic = 102 layout; re-run 2026-12-08",
-    "pex_coupled": "Magic 8.3.681 with PDK c6d73a35: 405 C, 0 R, same netlist content as post_sim/mbg-d08.pex.raw.spice; simulation netlist derived from it matches post_sim/mbg-d08.pex.spice (87 artwork capacitors dropped); MBG MCP (Magic 8.3.709): 408 C, 0 R; re-run 2026-12-02",
+    "drc": "Magic 0 and KLayout 0 (sign-off toolchain, PDK 2fdf40d5); KLayout 0 with the foundry deck of PDK c6d73a35 (646 rules); re-run 2026-12-17. The open decks check MIMTM.10 only under FuseTop, so a whole-bottom-plate Via3 check was run as well: 0 of 3 plates touched",
+    "lvs": "match vs mbg-toplevel/mbg-d08_lvs.spice: MBG MCP and sign-off toolchain (31/31 devices, 39/39 nets); re-run 2026-12-17",
+    "pex_coupled": "public MBG (Magic 8.3.709): 408 C, 0 R; Magic 8.3.681 with PDK c6d73a35 compared with post_sim/mbg-d08.pex.raw.spice (extracted before the MIMTM.10 fix, not replaced): same net pairs, shifts of a few hundredths of a fF or less; re-run 2026-12-17",
     "pex_full_rc": "FAIL: Magic PEX stops after its start message (open)",
-    "landing_connectivity": "124 rectangles in 16 clusters against the committee D08_BV.def; re-run 2026-12-02, identical to the previous record",
-    "post_layout_sim": "top-level post-layout bench (typical, 27 C) re-run 2026-12-02 on the netlist from this layout: operating points identical to the committed netlist, transient waveforms within 0.17 mV; the 45-corner harness was not re-run (identical netlist content)",
+    "landing_connectivity": "124 rectangles in 16 clusters against the committee D08_BV.def; re-run 2026-12-17, identical to the previous record",
+    "post_layout_sim": "top-level post-layout bench (typical, 27 C) re-run 2026-12-17 on the netlist from this layout vs the committed netlist: operating points identical; transient within 0.75 mV except temp_out (NEURO1B spike train: 32 spikes in both, 325.983 -> 325.957 kHz, largest edge shift 7.7 ns); 45-corner harness not re-run",
     "lvs_config": "LVS through lvs_config.json ($LVS_ROOT flow, d-m-bailey/extra_be_checks): NOT RUN"
   },
   "evidence_dir": "outputs/d08-neuro1-integration/orientation-normal/",
   "rename": "Model names renamed in cells/instances/nets: gpt->gpt62sol (GPT-6.2 Sol), oxa->opus55 (Opus 5.5), deepseek->gemini4argon (Gemini 4 Argon, neon fallback). Pin names unchanged. NEURO1B designed with Opus 5.5.",
-  "author_labels": "Name drawn as 47 polygons on Metal5 (81/0), x 260-481 um, y 36-72 um; replaces the earlier text records on layer 0/0. Floating metal; verified with DRC, LVS, PEX and landing.",
+  "author_labels": "Team names (M Taufiqul Huda, Ahmad Jabar Ilmi, Moh. Jabir Mubarok) and \"D08 - Microelectronic Block Generator\" drawn as polygons on Metal5 (81/0), x 260-481 um, y 36-116 um. Floating metal; verified with DRC, LVS, PEX and landing.",
   "user_update": "GDS built from the D08 team layout eda/designs/mbg_d08.gds (hand-widened ESD-to-pad connections). Two orphan Via2/Metal3 stubs (rule M3.3) removed at (169.1,1102.1) and (369.0,1102.1) um. DEF is the router output and does not include these edits.",
   "team_decisions": {
     "temp_out": "NEURO1B replaces the earlier temperature sensor on temp_out/W12 (not an overlay); pin name kept by team decision",
@@ -31,5 +31,11 @@
     "lvs_config*.json include $LVS_ROOT instead of $PDK_ROOT (same comment)",
     "database unit 0.5 nm -> 1 nm (deck rule DBU); coordinates unchanged in microns",
     "d08_esd Metal1 stored as 13 merged polygons instead of 66 abutting shapes (4 deep-mode M1.2b reports); XOR 0"
+  ],
+  "update_2026_12_17": [
+    "fab DRC MIMTM.10 (chipathon issue #210): the three MIM bottom plates (neuro1b x2, d08_gpt62sol_ota x1) were connected from below through Via3; each is now connected from above through Via4, a Metal5 strap and a Metal4 landing 1.26 um from the plate",
+    "only Via3, Metal4, Via4, Metal5 and Metal3 at those three sites changed; texts, cells and instances unchanged",
+    "confirmation by the fab's Calibre deck: NOT RUN",
+    "added team names Ahmad Jabar Ilmi and Moh. Jabir Mubarok on Metal5 (same font and size) and moved the existing first name up 44 um; only Metal5 in that area changed; DRC, LVS and landing re-run; extraction without the artwork capacitors identical, so the simulation was not re-run"
   ]
 }

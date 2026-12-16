@@ -2,7 +2,7 @@
 
 Date: 2026-11-23  
 Layout: `layout/mbg_d08.gds` (single top cell `mbg_d08`, 605 x 1110 um)  
-GDS sha256: `7460bfabbf694851fa1cee7e6b495bcd1f91e80a0467675328b80562627cc25f`  
+GDS sha256: `1ce33d2cfbd3cf1edae27b5a5fdc056641ff5c138137d2337ad2c0fb2ac640f3`  
 Technology: GF180MCU-D, 5LM, MIM option B, 3.3 V devices
 
 This report replaces the earlier report for the previous layout (relaxation-oscillator temperature sensor on `temp_out`). `temp_out` is now the NEURO1B spiking temperature sensor, designed with Opus 5.5.
@@ -55,6 +55,22 @@ Block, instance and net names inside the layout, netlists and DEF use the identi
   | Largest transient difference, any of the 11 traces | | 0.0000 mV vs previous netlist | |
 
   Adding the dummies to the schematic changes no pre-layout result (identical operating point and transient on every saved trace). The post-layout netlist is extracted from the layout, which already contained the dummies, so it is unchanged; its results agree with the earlier record (NEURO1B 408.7 / 325.9 kHz pre / post there, 408.4 / 326.0 kHz here; the 0.1 % difference is from the spike-counting method, mid-swing rising edges over the whole 100 us run). Comparator behaviour is unchanged and finding 1 still applies. The 45-corner harness was not re-run.
+
+## Update 2026-12-17
+
+- Change (chipathon issue #210, fab DRC rule MIMTM.10): the Metal4 bottom plates of all three MIM capacitors (NEURO1B 30 um and 22 um, gpt62sol_ota 36 um) were connected from below through Via3. Each is now connected from above: Via4 on the plate, a Metal5 strap, and Via4/Via3 through a Metal4 landing 1.26 um from the plate. Nothing else in the layout changed. GDS sha256 `ea1ec716...`.
+- DRC: Magic 0 and KLayout 0 (sign-off toolchain, PDK 2fdf40d5); KLayout 0 with the foundry deck of PDK c6d73a35 (646 rules); re-run 2026-12-17. The open decks check MIMTM.10 only under FuseTop, so a whole-bottom-plate Via3 check was run as well: 0 of 3 plates touched.
+- LVS: match vs mbg-toplevel/mbg-d08_lvs.spice: MBG MCP and sign-off toolchain (31/31 devices, 39/39 nets); re-run 2026-12-17.
+- PEX: public MBG (Magic 8.3.709): 408 C, 0 R; Magic 8.3.681 with PDK c6d73a35 compared with post_sim/mbg-d08.pex.raw.spice (extracted before the MIMTM.10 fix, not replaced): same net pairs, shifts of a few hundredths of a fF or less; re-run 2026-12-17.
+- Landing: 124 rectangles in 16 clusters against the committee D08_BV.def; re-run 2026-12-17, identical to the previous record.
+- Simulation: top-level post-layout bench (typical, 27 C) re-run 2026-12-17 on the netlist from this layout vs the committed netlist: operating points identical; transient within 0.75 mV except temp_out (NEURO1B spike train: 32 spikes in both, 325.983 -> 325.957 kHz, largest edge shift 7.7 ns); 45-corner harness not re-run.
+- Confirmation by the fab's Calibre deck: NOT RUN.
+
+### Team names (2026-12-17)
+
+- Change: added `AHMAD JABAR ILMI` and `MOH. JABIR MUBAROK` to the Metal5 name artwork, in the same font and size, and moved `M TAUFIQUL HUDA` up 44 um. The artwork now occupies x 260-481 um, y 36-116 um and is still floating. GDS sha256 `1ce33d2c...`.
+- Re-run on this GDS: Magic DRC 0, KLayout DRC 0, foundry deck 0 (646 rules), LVS match, landing identical, no Via3 on MIM bottom plates.
+- PEX: artwork capacitors go from 87 to 141; with them left out, the extracted netlist is identical to the one before this change, so the simulation was not re-run. Finding 6 still applies: leave the `m5_*` capacitors out when simulating.
 
 ## Result summary
 

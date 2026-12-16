@@ -30,7 +30,7 @@ project:
 # ======================================================
 # Pin connections to the external pads.
 #
-# Current layout: mbg_d08 (sha256 7460bfab...), block 605 x 1110 um,
+# Current layout: mbg_d08 (sha256 1ce33d2c...), block 605 x 1110 um,
 # orientation NORMAL (mirror_x=false, mirror_y=false), matching the committee D08_BV.def
 # (pin map used as the block DEF). Pin coordinates below are from the GDS labels
 # (mbg-toplevel/floorplan/pin_positions_normal.json).
@@ -43,7 +43,7 @@ project:
 #   Full-RC PEX: FAIL (Magic stops; open).
 #
 # OPEN with the organizer (@d-m-bailey):
-# Author name drawn on the top metal (Metal5, 81/0, floating): "M Taufiqul Huda", "D08 - Microelectronic Block Generator".
+# Team names drawn on the top metal (Metal5, 81/0, floating): "M Taufiqul Huda", "Ahmad Jabar Ilmi", "Moh. Jabir Mubarok", "D08 - Microelectronic Block Generator".
 #
 #   1. Orientation: DECIDED by the D08 team: NORMAL, matching the committee D08_BV.def.
 #      (The floorplanner lists D08 as mirror_x/mirror_y; the organizers should be told.)
