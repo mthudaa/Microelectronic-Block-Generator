@@ -16,11 +16,11 @@ These are previously published submission artifacts; their presence does not
 expand the generator's supported feature levels. Preserve them during tool
 updates and repository cleanup.
 
-![MBG-D08 block layout](mbg-toplevel/mbg_d08_layout.svg)
+<img src="mbg-toplevel/mbg_d08_layout.png" alt="MBG-D08 block layout" width="600">
 
 *MBG-D08 + NEURO1B block layout (`mbg-toplevel/layout/mbg_d08.gds`, 605 x 1110 um, GF180MCU-D).
-The author name is drawn on the top metal at the lower right. DRC (Magic and KLayout) is clean and LVS matches;
-see [the report](mbg-toplevel/mbg-d08_report.md).*
+The team names (M Taufiqul Huda, Ahmad Jabar Ilmi, Moh. Jabir Mubarok) are drawn on the top metal at the bottom of the block.
+Local DRC (Magic and KLayout) is clean and LVS matches. The MIMTM.10 violations from the fab DRC run are fixed; a new fab run is still needed to confirm. See [the report](mbg-toplevel/mbg-d08_report.md).*
 
 ## Install
 
