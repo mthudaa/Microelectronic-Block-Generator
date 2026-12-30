@@ -18,7 +18,7 @@ project:
   description: "Integrated top-level GDS combining nine AI/LLM-generated analog blocks (3x 5T-OTA, 3x StrongArm comparator, 3x 1.2V reference) and the NEURO1B spiking temperature sensor (designed with Opus 5.5), which replaces the earlier relaxation-oscillator sensor on the temp_out pin (pin name unchanged), behind 14 secondary-ESD analog pads (gLayout track, GF180MCU-D)"
   lvs_config: "lvs_config_mbg_d08.json"
   # Readiness fields below are carried from MBG-Public/info.yaml (your published values) and
-  # were NOT re-decided here. Evidence for this layout: DRC and LVS pass (verify-*.json),
+  # were NOT re-decided here. Block DRC and LVS pass (see verification-record.json),
   # landing matches the committee D08_BV.def. ws_def_ready is true by D08 team decision: the D08 team is
   # responsible for the block area only; wafer.space frame confirmation is handled by the Chipathon committee.
   gf_def_ready: true
@@ -30,15 +30,17 @@ project:
 # ======================================================
 # Pin connections to the external pads.
 #
-# Current layout: mbg_d08 (sha256 1ce33d2c...), block 605 x 1110 um,
+# Current layout: mbg_d08 (sha256 61127508...), block 605 x 1110 um,
 # orientation NORMAL (mirror_x=false, mirror_y=false), matching the committee D08_BV.def
 # (pin map used as the block DEF). Pin coordinates below are from the GDS labels
 # (mbg-toplevel/floorplan/pin_positions_normal.json).
 #
 # Sign-off on this GDS (mbg-toplevel/verification/):
-#   Magic DRC 0, KLayout DRC 0 (dual-engine PASS); netgen LVS match against
-#   mbg-d08_lvs.spice; coupled PEX 318 C / 0 R (same as normal orientation).
-#   Full-RC PEX: FAIL (Magic stops; open).
+#   Magic and KLayout block DRC passed with zero violations. The full KLayout
+#   deck reported 62 unchanged density violations before committee fill.
+#   Netgen LVS matched mbg-d08_lvs.spice (identical to mbg-d08.spice).
+#   Magic mode 2 extracted 462 C and 0 R. The earlier full-RC run failed
+#   and the team waived that check.
 #
 # OPEN with the organizer (@d-m-bailey):
 # Team names drawn on the top metal (Metal5, 81/0, floating): "M Taufiqul Huda", "Ahmad Jabar Ilmi", "Moh. Jabir Mubarok", "D08 - Microelectronic Block Generator".

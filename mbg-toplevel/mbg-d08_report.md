@@ -2,7 +2,8 @@
 
 Date: 2026-11-23  
 Layout: `layout/mbg_d08.gds` (single top cell `mbg_d08`, 605 x 1110 um)  
-GDS sha256: `1ce33d2cfbd3cf1edae27b5a5fdc056641ff5c138137d2337ad2c0fb2ac640f3`  
+GDS sha256: `611275085db9cbcda4fb2ef221fb9de57d96104247c834043d2a9e8eb77186ef`
+
 Technology: GF180MCU-D, 5LM, MIM option B, 3.3 V devices
 
 This report replaces the earlier report for the previous layout (relaxation-oscillator temperature sensor on `temp_out`). `temp_out` is now the NEURO1B spiking temperature sensor, designed with Opus 5.5.
@@ -72,14 +73,23 @@ Block, instance and net names inside the layout, netlists and DEF use the identi
 - Re-run on this GDS: Magic DRC 0, KLayout DRC 0, foundry deck 0 (646 rules), LVS match, landing identical, no Via3 on MIM bottom plates.
 - PEX: artwork capacitors go from 87 to 141; with them left out, the extracted netlist is identical to the one before this change, so the simulation was not re-run. Finding 6 still applies: leave the `m5_*` capacitors out when simulating.
 
+## Zero-area repair (2026-12-30)
+
+Removed one zero-width boundary on Metal2 (36/0) in `d08_gemini4argon_ota` at x = 104.930 µm, y = 91.780–92.170 µm. KLayout read it as a box. The other GDS bytes, including all labels and instance references, are unchanged. The XOR was empty for each cell and layer and for the complete hierarchy.
+
+The full KLayout reports before and after the repair were byte-identical. All 62 markers belong to the density deck. The committee handles die-level fill. The local block check used `all,-density`. Fab Calibre confirmation is still pending.
+
+Magic mode 2 produced identical extracted circuits before and after the repair. Only the timestamp comment changed. Simulation results below come from earlier runs.
+
 ## Result summary
 
 | Check | Result |
 |---|---|
 | Magic DRC | **PASS**, 0 violations |
-| KLayout DRC (variant D, 5LM, MIM B deck) | **PASS**, 0 violations |
+| Zero-area geometry | **PASS**, 0 across 22 cells and 28 layers |
+| KLayout block DRC (variant D, 5LM, MIM B, excluding density) | **PASS**, 0 violations |
 | netgen LVS vs `mbg-d08.spice` / `mbg-d08_lvs.spice` | **PASS**, circuits match uniquely; 102 dummies compared explicitly (2026-12-08) |
-| Coupled PEX (Magic, mode 2) | **PASS**, 405 C, 0 R raw (`post_sim/mbg-d08.pex.raw.spice`); 318 C in the simulation netlist `post_sim/mbg-d08.pex.spice`, which leaves out the 87 capacitors of the floating name artwork (finding 6) |
+| Coupled PEX (Magic, mode 2) | **PASS**, 462 C and 0 R on the repaired layout. The historical simulation netlist in `post_sim/` uses 318 C (finding 6). |
 | Full-RC PEX (mode 3) | **FAIL**, Magic stops after its start message (open) |
 | Landing connectivity vs committee `D08_BV.def` | **PASS**, 124 rectangles in 16 clusters |
 | Pin names / order vs committee pad map | **PASS**, 16/16 |
@@ -88,11 +98,11 @@ Block, instance and net names inside the layout, netlists and DEF use the identi
 | Pre-layout simulation (harness, 45 PVT where run) | **PASS** for references and OTAs; comparators see finding 1 |
 | Post-layout simulation (capacitance-only extraction) | **PASS** for references and OTAs; comparators see finding 1 |
 | Integrated NEURO1B transient (2 uA step, top-level bench) | **PARTIAL**: spikes at 408.7 kHz pre-layout and 325.9 kHz post-layout, inside the standalone 45-PVT range (310.9-423.5 / 269.4-367.5 kHz); it couples ripple into the references (finding 3); `ibias` loading not isolated |
-| Metal / poly density (die-level fill) | **PARTIAL**, not run |
+| Full KLayout DRC including density | **FAIL**, 62 unchanged density violations before die-level fill |
 
 Set aside by the D08 team (2026-11-23): full-RC PEX is not pursued; power pad cells and density fill are handled by the Chipathon committee; post-layout results are scored by the committee testbench. `verification/readiness.md` lists them as waived, not as passed.
 
-Evidence files: `verification/` (DRC, LVS, PEX records, landing audit, readiness). Readiness is **NOT READY** until the open items below are closed.
+Evidence files: `verification/` (DRC, LVS, PEX records, landing audit, readiness). See `verification/readiness.md` for block checks and open integration items.
 
 ## Top-level DC
 

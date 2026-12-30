@@ -1,1 +1,32 @@
-{"schema": "mbg.result/1", "tool": "verify.drc", "ok": true, "status": "PASS", "summary": "mbg_d08: DRC sign-off PASS \u2014 all configured DRC engines report clean", "metrics": {"verdict": "PASS", "pdk": "gf180mcuD", "cell": "mbg_d08", "inputs": {"gds": "/home/huda/MBG-Public/mbg-toplevel/layout/mbg_d08.gds", "gds_sha256": "1ce33d2cfbd3cf1edae27b5a5fdc056641ff5c138137d2337ad2c0fb2ac640f3", "cell": "mbg_d08", "pdk": "gf180mcuD", "gds_sha256_short": "1ce33d2cfbd3cf1e"}, "engines": {"magic": {"status": "CLEAN", "violations": 0}, "klayout": {"status": "CLEAN", "violations": 0}}, "compatibility_patches": [], "deck_config": {"variant": "D", "metal_top": "11K", "mim_option": "B", "metal_level": "5LM", "modes": ["deep"], "deck": "/home/huda/.volare/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc", "deck_kind": "monolithic", "deck_sha256": "05bb5e1eee30bf090e48c25bcddb43ede26cf69a3ece31ab30dc39a7560a2941", "klayout_version": "0.30.10"}, "drc_violations": [], "drc_violation_count": 0, "drc_violation_totals": {}, "drc_violations_truncated": false}, "artifacts": {"magic_report": "/home/huda/mbg/runs/20261216T195150-verify_drc-1bea8b27704e/verification/mbg_d08.magic.drc.rpt", "klayout_report": "/home/huda/mbg/runs/20261216T195150-verify_drc-1bea8b27704e/verification/mbg_d08.klayout.lyrdb", "summary": "/home/huda/mbg/runs/20261216T195150-verify_drc-1bea8b27704e/verification/drc_summary.json", "log": "/home/huda/mbg/runs/20261216T195150-verify_drc-1bea8b27704e/log.txt"}, "issues": [], "next": [], "job": {"id": "20261216T195150-verify_drc-1bea8b27704e", "state": "done"}, "run_dir": "/home/huda/mbg/runs/20261216T195150-verify_drc-1bea8b27704e", "elapsed_s": 18.528}
+{
+  "schema": "mbg.result/1",
+  "tool": "verify.drc",
+  "ok": true,
+  "status": "PASS",
+  "summary": "DRC: CLEAN",
+  "metrics": {
+    "clean": true,
+    "engine": "magic",
+    "cell": "mbg_d08",
+    "pdk": "gf180mcuD",
+    "error_count": 0,
+    "inputs": {
+      "cell": "mbg_d08",
+      "pdk": "gf180mcuD",
+      "gds": "mbg-toplevel/layout/mbg_d08.gds",
+      "gds_sha256": "611275085db9cbcda4fb2ef221fb9de57d96104247c834043d2a9e8eb77186ef"
+    }
+  },
+  "artifacts": {
+    "report": "/home/huda/mg/runs/20261230-212954-verify_drc-2ac2/mbg_d08.magic.drc.rpt",
+    "log": "/home/huda/mg/runs/20261230-212954-verify_drc-2ac2/log.txt"
+  },
+  "issues": [],
+  "next": [],
+  "job": {
+    "id": "20261230-212954-verify_drc-2ac2",
+    "state": "done"
+  },
+  "run_dir": "/home/huda/mg/runs/20261230-212954-verify_drc-2ac2",
+  "elapsed_s": 2.085
+}
